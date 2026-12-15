@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tombola du quartier</title>
+<meta name="description" content="Tombola de quartier : lots, tickets restants, participants et résultat du tirage en direct.">
+<meta name="theme-color" content="#F9F9F8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="progress" aria-hidden="true">
+  <span class="progress__bar" id="progressBar"></span>
+  <span class="progress__label" id="progressLabel">0%</span>
+</div>
+
+<header class="top">
+  <a class="brand" href="#top">Tombola</a>
+  <span class="tag" id="statusTag">Tirage · En cours</span>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="tag tag--ticket">Ticket · <span id="ticketPrice">1,00 €</span></p>
+    <h1 class="hero__title" id="raffleTitle">Tombola du quartier</h1>
+    <p class="hero__date">Tirage le <time id="drawDate">…</time></p>
+
+    <div class="countdown" id="countdown" role="timer" aria-live="off">
+      <div class="countdown__cell"><span class="countdown__num" data-unit="d">00</span><span class="countdown__lbl">Jours</span></div>
+      <div class="countdown__cell"><span class="countdown__num" data-unit="h">00</span><span class="countdown__lbl">Heures</span></div>
+      <div class="countdown__cell"><span class="countdown__num" data-unit="m">00</span><span class="countdown__lbl">Minutes</span></div>
+      <div class="countdown__cell"><span class="countdown__num" data-unit="s">00</span><span class="countdown__lbl">Secondes</span></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="block reveal" id="lots">
+    <header class="block__head">
+      <span class="block__num">01 / 04</span>
+      <h2>Les lots à gagner</h2>
+    </header>
+    <ol class="prizes" id="prizeList">
+      <li class="prizes__empty">Les lots seront annoncés bientôt.</li>
+    </ol>
+  </section>
+
+  <!-- 02 -->
+  <section class="block reveal" id="tickets">
+    <header class="block__head">
+      <span class="block__num">02 / 04</span>
+      <h2>Tickets disponibles</h2>
+    </header>
+    <div class="gauge">
+      <p class="gauge__count"><span id="ticketsLeft">0</span> places restantes sur <span id="ticketsMax">0</span></p>
+      <div class="gauge__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gaugeTrack">
+        <span class="gauge__fill" id="gaugeFill"></span>
+      </div>
+      <p class="gauge__meta"><span id="ticketsSold">0</span> tickets vendus · <span id="gaugePct">0</span> %</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="block reveal" id="participants">
+    <header class="block__head">
+      <span class="block__num">03 / 04</span>
+      <h2>Liste officielle des participants</h2>
+    </header>
+    <ul class="people" id="peopleList">
+      <li class="people__empty">Aucun participant pour l’instant.</li>
+    </ul>
+  </section>
+
+  <!-- 04 -->
+  <section class="block reveal" id="resultat">
+    <header class="block__head">
+      <span class="block__num">04 / 04</span>
+      <h2>Résultat du tirage</h2>
+    </header>
+    <div class="result" id="result" data-state="pending">
+      <p class="result__pending">Tirage en attente</p>
+      <div class="result__winner" hidden>
+        <p class="tag">Gagnant · Ticket <span id="winTicket">#000</span></p>
+        <p class="result__name" id="winName"></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Tombola de quartier · 1 ticket = 1 €</p>
+  <button class="link" id="openAdmin" type="button">Espace organisateur</button>
+</footer>
+
+<!-- SCÈNE DE TIRAGE (plein écran) -->
+<div class="stage" id="stage" hidden aria-live="polite">
+  <p class="stage__label" id="stageLabel">Tirage en cours</p>
+  <div class="stage__window">
+    <div class="stage__reel" id="stageReel"></div>
+  </div>
+  <p class="stage__sub" id="stageSub">Ticket #000</p>
+  <button class="btn btn--light" id="stageClose" type="button" hidden>Fermer <span class="arrow">→</span></button>
+</div>
+
+<!-- ESPACE ADMIN -->
+<dialog class="admin" id="adminDialog" aria-labelledby="adminTitle">
+  <header class="admin__head">
+    <h2 id="adminTitle">Espace organisateur</h2>
+    <button class="link" id="adminClose" type="button">Fermer</button>
+  </header>
+
+  <!-- Connexion -->
+  <form class="form" id="loginForm" autocomplete="on">
+    <label class="field"><span>Email</span>
+      <input type="email" id="loginEmail" autocomplete="username" required></label>
+    <label class="field"><span>Code d’accès</span>
+      <input type="password" id="loginPass" autocomplete="current-password" required></label>
+    <p class="form__msg" id="loginMsg" role="alert"></p>
+    <button class="btn" type="submit">Se connecter <span class="arrow">→</span></button>
+  </form>
+
+  <!-- Tableau de bord -->
+  <div class="dash" id="dash" hidden>
+
+    <div class="cash">
+      <p class="tag">Recettes · En direct</p>
+      <p class="cash__total"><span id="cashTotal">0,00</span> €</p>
+      <p class="cash__meta"><span id="cashTickets">0</span> tickets · <span id="cashPeople">0</span> participants</p>
+    </div>
+
+    <section class="panel">
+      <h3>Ajouter un participant</h3>
+      <form class="form" id="addForm">
+        <div class="row">
+          <label class="field"><span>Prénom</span><input id="addFirst" required></label>
+          <label class="field"><span>Nom</span><input id="addLast" required></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Téléphone</span><input id="addPhone" type="tel" inputmode="tel"></label>
+          <label class="field"><span>Nombre de tickets</span><input id="addQty" type="number" min="1" value="1" required></label>
+        </div>
+        <p class="form__msg" id="addMsg" role="alert"></p>
+        <button class="btn" type="submit">Enregistrer <span class="arrow">→</span></button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Gérer la tombola</h3>
+      <form class="form" id="settingsForm">
+        <label class="field"><span>Titre</span><input id="setTitle" required></label>
+        <div class="row">
+          <label class="field"><span>Date et heure du tirage</span><input id="setDraw" type="datetime-local" required></label>
+          <label class="field"><span>Tickets maximum</span><input id="setMax" type="number" min="1" required></label>
+        </div>
+        <p class="form__msg" id="setMsg" role="alert"></p>
+        <button class="btn" type="submit">Enregistrer les réglages <span class="arrow">→</span></button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Lots</h3>
+      <ul class="admin-list" id="adminPrizes"></ul>
+      <form class="form" id="prizeForm">
+        <div class="row">
+          <label class="field"><span>Nom du lot</span><input id="prizeName" required></label>
+          <label class="field"><span>Description / valeur</span><input id="prizeDesc"></label>
+        </div>
+        <button class="btn" type="submit">Ajouter le lot <span class="arrow">→</span></button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>Participants</h3>
+      <ul class="admin-list" id="adminPeople"></ul>
+    </section>
+
+    <section class="panel panel--draw">
+      <h3>Tirage officiel</h3>
+      <p class="muted" id="drawInfo">Un seul tirage par tombola.</p>
+      <button class="btn btn--solid" id="drawBtn" type="button">Lancer le tirage au sort <span class="arrow">→</span></button>
+    </section>
+
+    <section class="panel panel--danger">
+      <h3>Nouvelle tombola</h3>
+      <p class="muted">Supprime tous les participants et le gagnant. Les lots et les réglages restent.</p>
+      <button class="btn btn--danger" id="resetBtn" type="button">Réinitialiser <span class="arrow">→</span></button>
+    </section>
+
+    <button class="link" id="logoutBtn" type="button">Se déconnecter</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
